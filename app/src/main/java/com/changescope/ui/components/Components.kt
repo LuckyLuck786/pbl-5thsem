@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.changescope.domain.CoverageState
 import com.changescope.domain.JobStatus
-import com.changescope.domain.Outcome
 import com.changescope.ui.theme.Palette
 import java.time.Instant
 import java.time.ZoneId
@@ -120,18 +119,8 @@ fun StatusTag(status: JobStatus) = when (status) {
 }
 
 @Composable
-fun OutcomeTag(outcome: Outcome) = when (outcome) {
-    Outcome.PASSED -> Tag("Passed", Palette.Ok, Palette.OkSoft)
-    Outcome.FAILED -> Tag("Failed", Palette.Bad, Palette.BadSoft)
-    Outcome.TIMEOUT -> Tag("Timeout", Palette.Warn, Palette.WarnSoft)
-    Outcome.INFRA_ERROR -> Tag("Infra error", Palette.Warn, Palette.WarnSoft)
-    Outcome.SKIPPED -> Tag("Skipped")
-}
-
-@Composable
 fun CoverageTag(c: CoverageState) = when (c) {
-    CoverageState.FRESH -> Tag(c.label, Palette.Ok, Palette.OkSoft)
-    CoverageState.STALE -> Tag(c.label, Palette.Warn, Palette.WarnSoft)
+    CoverageState.STATIC -> Tag(c.label, Palette.Ok, Palette.OkSoft)
     CoverageState.MISSING -> Tag(c.label, Palette.Bad, Palette.BadSoft)
 }
 

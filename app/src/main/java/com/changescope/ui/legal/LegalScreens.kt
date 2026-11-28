@@ -16,26 +16,29 @@ import com.changescope.ui.components.SectionLabel
 import com.changescope.ui.components.Tag
 import com.changescope.ui.theme.Palette
 
-private const val VERSION = "0.7.0"
-private const val UPDATED = "14 November 2026"
+private const val VERSION = "2.0.0"
+private const val UPDATED = "21 November 2026"
 
 @Composable
 private fun Para(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium)
 
 @Composable
 fun AboutScreen(vm: AppViewModel) {
-    Page("About ChangeScope", "Version $VERSION", onBack = { vm.back() }) {
+    Page("About DELTA", "Version $VERSION", onBack = { vm.back() }) {
         Panel {
-            Para("ChangeScope compares two revisions of a Python repository, maps changed lines to functions, traces potential impact through a partial call graph, and ranks regression tests with an explainable heuristic.")
-            Para("This Android build is a self-contained simulation of the PRD. The analysis engine runs on the device against bundled demo repositories, because Android cannot run Git, Python or a FastAPI backend.")
+            Para("DELTA (Dependency and Execution Linked Test Analysis) graphifies a GitHub repository on the phone: every Python, TypeScript, JavaScript, Java, Kotlin and Go function becomes a node in a spider web around the repository, linked by calls, references, imports and HTTP requests between services.")
+            Para("Comparing two commits colours the web: changed code in orange, code that depends on it in red, everything else in green. Tests are ranked by how directly they reach the change, with the evidence for each rank.")
         }
         Panel {
             SectionLabel("Requirement status")
             listOf(
-                "FR-01 Register project" to "Done", "FR-02 Compare revisions" to "Done", "FR-03 Changed functions" to "Done",
-                "FR-04 Dependency graph" to "Partial", "FR-05 Coverage mapping" to "Done", "FR-06 Rank tests" to "Done",
-                "FR-07 Explain results" to "Done", "FR-08 Analysis jobs" to "Done", "FR-09 Execute tests" to "Simulated",
-                "FR-10 Export report" to "Markdown, JSON", "Phase 2 ML model" to "Not started", "Phase 2 evaluation" to "Simulated"
+                "FR-01 Register repository" to "Done", "FR-02 Compare revisions" to "Done", "FR-03 Changed functions" to "Done",
+                "FR-04 Dependency graph" to "Partial", "FR-05 Coverage mapping" to "Static", "FR-06 Rank tests" to "Done",
+                "FR-07 Explain results" to "Done", "FR-08 Analysis jobs" to "Done", "FR-09 Execute tests" to "Command export",
+                "FR-10 Export report" to "Markdown, JSON", "Phase 2 ML model" to "Not started", "Research study" to "Done",
+                "CI ground truth and APFD" to "Done", "Cross-service routes" to "Done", "Pull requests and sign-in" to "Done",
+                "Co-change and hotspots" to "Done", "Change risk and test gaps" to "Done", "Cycles and rules" to "Done",
+                "Vulnerable dependencies" to "Done", "Time-lapse and export" to "Done", "Watch and notify" to "Done", "AI explanation (opt-in)" to "Done"
             ).forEach { (k, v) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(k, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -49,10 +52,11 @@ fun AboutScreen(vm: AppViewModel) {
         }
         Panel {
             SectionLabel("Engine")
-            KeyValue("Parser", "Line-based Python subset")
-            KeyValue("Diff", "Longest common subsequence")
-            KeyValue("Graph", "Typed caller to callee edges, reverse BFS")
-            KeyValue("Storage", "SQLite on device")
+            KeyValue("Graphify", "On-device parsers for Python, TypeScript/JavaScript, Java, Kotlin and Go")
+            KeyValue("Graph", "Modules, functions, routes, tests; call, reference, import and HTTP edges")
+            KeyValue("Impact", "Reverse breadth-first search from changed code, across services")
+            KeyValue("Storage", "SQLite and cached zip snapshots on the phone; secrets in the Android Keystore")
+            KeyValue("Network", "GitHub and OSV.dev over HTTPS; an AI provider only if you opt in")
         }
         Row {
             LinkButton("Terms", { vm.open(Screen.Terms) })
@@ -66,13 +70,15 @@ fun TermsScreen(vm: AppViewModel) {
     Page("Terms of use", "Last updated $UPDATED", onBack = { vm.back() }) {
         Panel {
             SectionLabel("1. What this is")
-            Para("ChangeScope is a student semester project provided for learning and demonstration. It is not a commercial product and comes with no warranty.")
+            Para("DELTA is a student semester project provided for learning, demonstration and research. It comes with no warranty.")
             SectionLabel("2. Advisory results")
             Para("Impact predictions and test rankings are heuristic. Affected does not mean broken, and a low rank does not mean a test can be skipped safely. You remain responsible for what you test and ship.")
-            SectionLabel("3. Approved repositories")
-            Para("Only repositories on the approved list can be analysed. Do not attempt to point the tool at code you are not allowed to read.")
+            SectionLabel("3. Repositories")
+            Para("Connect only repositories you are allowed to read. DELTA downloads source snapshots, pull requests and CI logs from GitHub with your token if you sign in, and is subject to GitHub's terms and rate limits.")
+            SectionLabel("3a. AI providers")
+            Para("If you turn on AI explanations, you use your own API key under the provider's terms (xAI, Groq or Google). You decide what is sent; AI text can be wrong and must be checked.")
             SectionLabel("4. Test execution")
-            Para("Test runs in this build are simulated. Outcomes come from controlled faults in the demo repositories and do not reflect real executions.")
+            Para("DELTA never runs a repository's code. It can give you a command to run the ranked tests yourself.")
             SectionLabel("5. Changes")
             Para("These terms may change as the project develops. The date above shows the latest revision.")
         }
@@ -83,14 +89,18 @@ fun TermsScreen(vm: AppViewModel) {
 fun PrivacyScreen(vm: AppViewModel) {
     Page("Privacy policy", "Last updated $UPDATED", onBack = { vm.back() }) {
         Panel {
-            SectionLabel("Data we store")
-            Para("Project names, repository paths, analysis inputs (revisions and method), job logs and test outcomes. Everything is kept in a SQLite database on this device.")
-            SectionLabel("Data we send")
-            Para("None. The app has no network permission, no analytics and no crash reporting. Reports leave the device only when you choose Share or Copy.")
+            SectionLabel("Data DELTA stores")
+            Para("Repository names, commit lists and changed-file lists, downloaded source snapshots, CI results, starred functions, rules and analysis history, in app-private storage on this phone. A GitHub token and AI API keys, if you add them, are encrypted with a key held in the Android Keystore. App backup is disabled.")
+            SectionLabel("Network use")
+            Para("DELTA contacts api.github.com, codeload.github.com and github.com (sign-in) over HTTPS for repositories, commits, pull requests and GitHub Actions results, and api.osv.dev to look up dependency vulnerabilities (only package names and versions are sent). It has no account of its own, no analytics and no crash reporting.")
+            SectionLabel("AI explanations (off by default)")
+            Para("Only when you turn this on and press Send, the text shown on screen (changed code of one analysis, its impact paths, test gaps and test names) is sent to the provider you chose: api.x.ai (Grok), api.groq.com (Groq) or generativelanguage.googleapis.com (Gemini). Their privacy policies then apply.")
+            SectionLabel("Notifications")
+            Para("If you watch a repository, a background job checks GitHub for new commits about every 30 minutes and notifies you on this phone. Nothing about you is sent.")
             SectionLabel("Source code")
-            Para("The engine reads the bundled demo repositories only. It never executes project code, and job logs exclude source contents.")
+            Para("Source is parsed as text on the phone and never executed. It leaves the phone only to an AI provider you explicitly send it to, or when you choose Share or Copy.")
             SectionLabel("Deleting data")
-            Para("Delete a project from the dashboard to remove it with all its analyses and test runs. Uninstalling the app removes everything.")
+            Para("Remove a repository from the Repositories screen to delete its snapshots, graph, history and analyses. Sign out and remove keys in Settings. Uninstalling the app removes everything.")
         }
     }
 }

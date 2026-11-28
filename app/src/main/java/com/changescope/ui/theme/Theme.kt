@@ -26,13 +26,20 @@ object Palette {
     val Accent = Color(0xFF1F4E79)
     val AccentSoft = Color(0xFFE2EAF2)
 
-    // PRD section 8: red = changed, amber = potentially affected, purple = tests.
-    val Changed = Color(0xFFB3261E)
-    val ChangedSoft = Color(0xFFF7E3E1)
-    val Affected = Color(0xFFA86A0C)
-    val AffectedSoft = Color(0xFFF8EEDB)
+    // Impact colours: orange = changed (the cause), red = affected by it, green = not affected.
+    val Changed = Color(0xFFD9741A)
+    val ChangedSoft = Color(0xFFFBEBDC)
+    val Affected = Color(0xFFC62828)
+    val AffectedSoft = Color(0xFFF8E1E0)
+    val Unaffected = Color(0xFF2E7D4F)
+    val UnaffectedSoft = Color(0xFFE2F0E7)
+    val ModuleNode = Color(0xFF3F6E8C)
     val Test = Color(0xFF5B3A8E)
     val TestSoft = Color(0xFFECE6F4)
+    val Web = Color(0xFFCFCBC1)
+    /** HTTP routes and the requests between services. */
+    val Route = Color(0xFF00796B)
+    val RouteSoft = Color(0xFFDDEFEC)
 
     val Ok = Color(0xFF2F6B3A)
     val OkSoft = Color(0xFFE3EFE4)
