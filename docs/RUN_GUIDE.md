@@ -117,9 +117,39 @@ Keys are entered in the app only. Never put them in source files or `local.prope
 | **Insights > Dependencies** | Check manifests against OSV.dev and see which functions use a vulnerable package |
 | **Insights > Dead code** | Functions nothing reaches |
 | **Pull requests** | **Analyse** any pull request against the commit it branched from |
+| **Cherry-pick** (home bar, or Compare) | See Part I |
 | **Time-lapse** | Build 10 commits and press **Play** |
 | Analysis, **Risk and AI** | Change risk, test gaps, AI explanation |
 | **Research** | History replay, CI ground truth (sign in first), **Evaluate rankings** (APFD), **Validate risk score** |
+
+## Part I. Cherry-pick check
+
+Use it when a branch has commits you want only some of. Example: commits 1 to 10 are already on `main`, commits 11
+to 20 are not, and you want only commit 13.
+
+1. On the home screen tap **Cherry-pick**.
+2. **Take commits from**: the branch that has the commits (the sub branch). **Apply them onto**: the branch that
+   should receive them (`main`). Choosing the same branch on both sides swaps them.
+3. Tap **Find commits to pick**. DELTA shows the branch point and how many commits the target lacks.
+4. Tap **Analyse N commits**. DELTA downloads each commit once (cached afterwards) and graphifies it. Signed out, the
+   note under the button says how many of the 60 hourly requests this uses.
+5. Tick commit 13 in the list, or tap its dot in the arc diagram. Arcs show which commits depend on which: solid when
+   one breaks or conflicts without the other, dashed when it may only behave differently.
+6. Tap **Check 1 picked**.
+
+| Verdict | Meaning |
+|---|---|
+| Already on the target | Its changes are already there; nothing to do |
+| Safe to cherry-pick | git applies it cleanly and everything it uses exists |
+| Safe, with warnings | Applies, but it calls code whose body differs on the target, or a later commit fixes it |
+| Needs other commits | It applies only with the commits listed under **Cherry-pick these, in order**; each has a reason |
+| Applies, with documentation conflicts | Code is clean; git stops on files such as the changelog. Keep both sides there |
+| Will conflict | Even with its dependencies git stops, or a call will not match; the conflicts are shown side by side |
+| Breaks the target | It uses code the target lacks and no analysed commit provides |
+
+**Pick the required commits too** ticks the listed commits; tap **Check** again to confirm. **Copy commands** gives the
+`git cherry-pick -x` commands; **Share report** gives the whole report as Markdown. The impact web shows what the pick changes on the
+target and which tests to run. Nothing is changed on GitHub.
 
 ## Troubleshooting
 
@@ -140,7 +170,7 @@ Keys are entered in the app only. Never put them in source files or `local.prope
 
     cd pbl-5thsem
     export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-    ./gradlew :app:testDebugUnitTest        # 40 unit tests
+    ./gradlew :app:testDebugUnitTest        # 50 tests, 2 skipped without input data
     ./gradlew :app:installRelease           # build and install on the connected device
 
 ## Before publishing to the Play Store
