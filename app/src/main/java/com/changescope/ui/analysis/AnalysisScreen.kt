@@ -93,6 +93,7 @@ fun AnalysisScreen(vm: AppViewModel, id: Long) {
         return
     }
     LaunchedEffect(id, rec.status) { vm.ensureResult(id) }
+    LaunchedEffect(rec.projectId) { vm.insights.load(rec.projectId) }
     var tab by rememberSaveable(id) { mutableIntStateOf(0) }
     val r = vm.result(id)
     val loaded = vm.resultGraph(id)
@@ -378,7 +379,6 @@ fun riskColor(level: com.changescope.insights.RiskLevel) = when (level) {
 @Composable
 private fun RiskTab(vm: AppViewModel, rec: AnalysisRecord, r: AnalysisResult, loaded: LoadedGraph) {
     val g = loaded.graph
-    LaunchedEffect(rec.projectId) { vm.insights.load(rec.projectId) }
     val risk = vm.risk(rec.id)
     val gaps = remember(r, g) { com.changescope.insights.Risk.gaps(r, g) }
     if (risk != null) Panel {

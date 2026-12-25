@@ -370,12 +370,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun retry(rec: AnalysisRecord, swap: Boolean = false) =
         startAnalysis(rec.projectId, if (swap) rec.target else rec.base, if (swap) rec.base else rec.target, rec.method, rec.id, rec.pr)
 
-    /** Change risk of a completed analysis, using mined history for the hotspot factor when available. */
+    /**
+     * Change risk of a completed analysis, using mined history for the hotspot factor when available.
+     * Null until the stored history is loaded, so every place that shows the score shows the same one.
+     */
     fun risk(id: Long): RiskScore? {
         val r = results[id] ?: return null
         val g = resultGraphs[id]?.graph ?: return null
         val rec = record(id) ?: return null
-        return Risk.score(r, g, History.churn(insights.history[rec.projectId].orEmpty(), g))
+        val history = insights.history[rec.projectId] ?: return null
+        return Risk.score(r, g, History.churn(history, g))
     }
 
     // ------------------------------------------------------------- pull requests

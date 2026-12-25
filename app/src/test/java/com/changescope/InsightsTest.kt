@@ -65,6 +65,15 @@ class InsightsTest {
         assertEquals(1.0, Risk.auc(listOf(0.9 to true, 0.1 to false))!!, 1e-9)
     }
 
+    @Test fun minedHistoryChangesTheScoreThroughTheHotspotFactorOnly() {
+        val r = Impact.analyze(g, Graphify.build("acme/x", Snapshot("t", files + ("svc/c.py" to "def solo():\n    return 4\n"))), Method.COMBINED)
+        val without = Risk.score(r, g)
+        val with = Risk.score(r, g, History.churn(history, g))
+        assertEquals(0.0, without.factors.first { it.name == "Hotspot" }.value, 1e-9)
+        assertEquals(1.0, with.factors.first { it.name == "Hotspot" }.value, 1e-9)
+        assertEquals(0.10, with.value - without.value, 1e-9)
+    }
+
     @Test fun cyclesAndRulesAreReported() {
         val rep = Architecture.check(g, Architecture.builtInRules(g) + ArchRule(1, "svc", "web"))
         assertEquals(listOf(listOf("svc/a.py", "svc/b.py")), rep.cycles)
