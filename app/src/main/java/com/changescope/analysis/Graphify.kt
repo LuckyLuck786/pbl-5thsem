@@ -54,7 +54,30 @@ object Graphify {
 
     fun isSupported(path: String) = path.endsWith(".py") || TsParser.isSupported(path) || JvmGoParser.isSupported(path)
 
-    fun parseAll(snapshot: Snapshot, progress: Progress? = null): Map<String, ParsedModule> {
+    /**
+     * Parsed files reused between snapshots of the same repository (consecutive commits change few files). Import
+     * resolution depends on which files exist, so the cache is emptied whenever the set of paths changes, and for Java,
+     * Kotlin and Go (package-wide name lookups) whenever any file in those languages changes.
+     */
+    class ParseCache {
+        private var pathsKey = 0
+        private var jvmKey = 0
+        private val entries = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, ParsedModule>>()
+
+        internal fun prepare(snapshot: Snapshot) {
+            val pk = snapshot.files.keys.sorted().hashCode()
+            val jk = snapshot.files.filterKeys { JvmGoParser.isSupported(it) }.entries.sortedBy { it.key }.map { it.key to it.value.hashCode() }.hashCode()
+            if (pk != pathsKey || jk != jvmKey) { entries.clear(); pathsKey = pk; jvmKey = jk }
+        }
+
+        // Hash and length together identify a file's text.
+        private fun key(text: String) = (text.hashCode().toLong() shl 32) or text.length.toLong()
+        internal fun get(path: String, text: String): ParsedModule? = entries[path]?.takeIf { it.first == key(text) }?.second
+        internal fun put(path: String, text: String, m: ParsedModule) { entries[path] = key(text) to m }
+    }
+
+    fun parseAll(snapshot: Snapshot, progress: Progress? = null, cache: ParseCache? = null): Map<String, ParsedModule> {
+        cache?.prepare(snapshot)
         val paths = snapshot.files.keys
         val exists: (String) -> Boolean = { it in paths }
         val sorted = snapshot.files.keys.sorted()
@@ -62,11 +85,12 @@ object Graphify {
         val index = if (sorted.any { JvmGoParser.isSupported(it) }) PackageIndex(snapshot.files, snapshot.extras) else null
         // Files are independent, so they are parsed on all cores; results keep the sorted order.
         val parsed = sorted.parallelStream().map { path ->
-            val m = when {
-                path.endsWith(".py") -> PythonParser.parse(path, snapshot.files.getValue(path), exists)
-                JvmGoParser.isSupported(path) -> JvmGoParser.parse(path, snapshot.files.getValue(path), index!!)
-                else -> TsParser.parse(path, snapshot.files.getValue(path), exists)
-            }
+            val text = snapshot.files.getValue(path)
+            val m = cache?.get(path, text) ?: when {
+                path.endsWith(".py") -> PythonParser.parse(path, text, exists)
+                JvmGoParser.isSupported(path) -> JvmGoParser.parse(path, text, index!!)
+                else -> TsParser.parse(path, text, exists)
+            }.also { cache?.put(path, text, it) }
             progress?.onFile(done.incrementAndGet(), sorted.size, path)
             m
         }.collect(java.util.stream.Collectors.toList())
@@ -76,8 +100,8 @@ object Graphify {
     fun moduleId(path: String) = "$path::<module>"
     const val REPO_ID = "<repo>"
 
-    fun build(repoName: String, snapshot: Snapshot, progress: Progress? = null): CodeGraph {
-        val modules = parseAll(snapshot, progress)
+    fun build(repoName: String, snapshot: Snapshot, cache: ParseCache? = null, progress: Progress? = null): CodeGraph {
+        val modules = parseAll(snapshot, progress, cache)
         val fnByFile: Map<String, Map<String, FnDef>> = modules.mapValues { (_, m) -> m.functions.associateBy { it.qualName } }
             .let { byFile ->
                 // A Go package is a directory: every file sees the others' functions, so lookups use the whole package.
