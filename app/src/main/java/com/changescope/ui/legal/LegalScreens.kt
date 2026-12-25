@@ -38,7 +38,7 @@ fun AboutScreen(vm: AppViewModel) {
                 "FR-10 Export report" to "Markdown, JSON", "Phase 2 ML model" to "Not started", "Research study" to "Done",
                 "CI ground truth and APFD" to "Done", "Cross-service routes" to "Done", "Pull requests and sign-in" to "Done",
                 "Co-change and hotspots" to "Done", "Change risk and test gaps" to "Done", "Cycles and rules" to "Done",
-                "Vulnerable dependencies" to "Done", "Time-lapse and export" to "Done", "Watch and notify" to "Done", "AI explanation (opt-in)" to "Done"
+                "Vulnerable dependencies" to "Done", "Time-lapse and export" to "Done", "Watch and notify" to "Done", "AI explanation (opt-in)" to "Done", "Cherry-pick check" to "Done"
             ).forEach { (k, v) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(k, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

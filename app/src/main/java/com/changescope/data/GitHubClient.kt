@@ -23,6 +23,17 @@ data class PullInfo(
     val baseRef: String, val baseSha: String, val headRef: String, val headSha: String, val updated: String
 )
 
+data class BranchInfo(val name: String, val sha: String, val isProtected: Boolean)
+
+/** A commit as the compare API lists it, with its parents (a merge commit has two or more). */
+data class BranchCommit(val sha: String, val message: String, val author: String, val date: String, val parents: List<String>) {
+    val short get() = sha.take(7)
+    val isMerge get() = parents.size > 1
+}
+
+/** How [head] relates to [base]: the merge base, how far each side moved, and the commits on head that base lacks (oldest first). */
+data class Comparison(val mergeBase: String, val status: String, val aheadBy: Int, val behindBy: Int, val commits: List<BranchCommit>)
+
 data class WorkflowRun(val id: Long, val name: String, val sha: String, val status: String, val conclusion: String?, val event: String, val path: String, val attempt: Int)
 
 data class WorkflowJob(val id: Long, val runId: Long, val name: String, val conclusion: String?)
@@ -56,6 +67,31 @@ class GitHubClient(private val apiBase: String = "https://api.github.com", priva
         val o = JSONObject(getText("$apiBase/repos/${ref.owner}/${ref.name}/commits/$sha"))
         val files = o.optJSONArray("files") ?: return emptyList()
         return (0 until files.length()).map { files.getJSONObject(it).getString("filename") }
+    }
+
+    fun branches(ref: RepoRef): List<BranchInfo> {
+        val arr = JSONArray(getText("$apiBase/repos/${ref.owner}/${ref.name}/branches?per_page=100"))
+        return (0 until arr.length()).map { i ->
+            val b = arr.getJSONObject(i)
+            BranchInfo(b.getString("name"), b.getJSONObject("commit").getString("sha"), b.optBoolean("protected"))
+        }
+    }
+
+    /** No paging parameters: with them GitHub lists the oldest commits first, without them the newest 250, ending at head. */
+    internal fun compareUrl(ref: RepoRef, base: String, head: String) =
+        "$apiBase/repos/${ref.owner}/${ref.name}/compare/${encRef(base)}...${encRef(head)}"
+
+    /** Compares two branches or commits. GitHub lists the newest 250 commits of head that base lacks, oldest first. */
+    fun compare(ref: RepoRef, base: String, head: String): Comparison {
+        val o = JSONObject(getText(compareUrl(ref, base, head)))
+        val arr = o.optJSONArray("commits") ?: JSONArray()
+        val commits = (0 until arr.length()).map { i ->
+            val c = arr.getJSONObject(i)
+            val info = commitInfo(c)
+            val parents = c.optJSONArray("parents")?.let { p -> (0 until p.length()).map { p.getJSONObject(it).getString("sha") } }.orEmpty()
+            BranchCommit(info.sha, info.message, info.author, info.date, parents)
+        }
+        return Comparison(o.getJSONObject("merge_base_commit").getString("sha"), o.optString("status"), o.optInt("ahead_by"), o.optInt("behind_by"), commits)
     }
 
     fun pulls(ref: RepoRef, limit: Int = 30): List<PullInfo> {
@@ -254,6 +290,9 @@ class GitHubClient(private val apiBase: String = "https://api.github.com", priva
     }
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
+
+    /** A branch name or sha in a URL path: slashes stay (feature/x), everything else is encoded. */
+    private fun encRef(s: String) = s.split('/').joinToString("/") { enc(it) }
 
     companion object { const val MAX_LOG_BYTES = 6_000_000 }
 }

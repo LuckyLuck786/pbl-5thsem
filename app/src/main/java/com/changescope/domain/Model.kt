@@ -43,8 +43,13 @@ data class Snapshot(
     val files: Map<String, String>,
     val skipped: Int = 0,
     /** Non-source files DELTA reads too: dependency manifests and CI workflow definitions. */
-    val extras: Map<String, String> = emptyMap()
-)
+    val extras: Map<String, String> = emptyMap(),
+    /** Every other text file (configs, SQL, docs), read only when a feature needs whole-repository text, such as the cherry-pick check. */
+    val texts: Map<String, String> = emptyMap()
+) {
+    /** Every file DELTA read, by path: source, manifests and other text. */
+    val allText: Map<String, String> get() = texts + extras + files
+}
 
 data class FnDef(
     val id: String,

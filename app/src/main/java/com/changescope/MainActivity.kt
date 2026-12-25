@@ -82,6 +82,7 @@ fun App(vm: AppViewModel, requestNotifications: () -> Unit = {}) {
         is Screen.Insights -> InsightsScreen(vm, s.projectId)
         is Screen.Pulls -> PullsScreen(vm, s.projectId)
         is Screen.Timelapse -> TimelapseScreen(vm, s.projectId)
+        is Screen.CherryPick -> com.changescope.ui.cherrypick.CherryPickScreen(vm, s.projectId)
         Screen.Settings -> SettingsScreen(vm, requestNotifications)
         Screen.About -> AboutScreen(vm)
         Screen.Terms -> TermsScreen(vm)

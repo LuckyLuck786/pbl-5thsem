@@ -57,6 +57,7 @@ sealed interface Screen {
     data class Insights(val projectId: Long) : Screen
     data class Pulls(val projectId: Long) : Screen
     data class Timelapse(val projectId: Long) : Screen
+    data class CherryPick(val projectId: Long) : Screen
     data object Settings : Screen
     data object About : Screen
     data object Terms : Screen
@@ -97,6 +98,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val account = AccountController(viewModelScope, services)
     val insights = InsightsController(viewModelScope, services)
     val ci = CiController(viewModelScope, services)
+    val cherryPick = com.changescope.ui.cherrypick.CherryPickController(viewModelScope, services)
 
     var stack by mutableStateOf(listOf<Screen>(Screen.Home)); private set
     var loaded by mutableStateOf(false); private set

@@ -180,6 +180,7 @@ private fun GraphView(vm: AppViewModel, projectId: Long, loaded: com.changescope
         Row(Modifier.fillMaxWidth().background(Palette.Surface).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
             LinkButton("Insights", { vm.open(Screen.Insights(projectId)) }, Palette.Muted)
             LinkButton("Pull requests", { vm.open(Screen.Pulls(projectId)) }, Palette.Muted)
+            LinkButton("Cherry-pick", { vm.open(Screen.CherryPick(projectId)) }, Palette.Muted)
             LinkButton("Time-lapse", { vm.open(Screen.Timelapse(projectId)) }, Palette.Muted)
             LinkButton("History", { vm.open(Screen.History) }, Palette.Muted)
             LinkButton("Research", { vm.open(Screen.Study(projectId)) }, Palette.Muted)

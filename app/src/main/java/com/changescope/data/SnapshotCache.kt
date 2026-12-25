@@ -17,14 +17,14 @@ class SnapshotCache(private val root: File, private val github: GitHubClient) {
     fun has(ref: RepoRef, sha: String) = file(ref, sha).isFile
 
     /** Returns the snapshot, downloading it first when it is not cached. */
-    fun load(ref: RepoRef, sha: String, onDownload: (Long) -> Unit = {}): Snapshot {
+    fun load(ref: RepoRef, sha: String, allText: Boolean = false, onDownload: (Long) -> Unit = {}): Snapshot {
         val f = file(ref, sha)
         if (!f.isFile) {
             github.downloadZip(ref, sha, f, SnapshotReader.MAX_TOTAL_BYTES, onDownload)
             prune(ref)
         }
         f.setLastModified(System.currentTimeMillis())
-        return f.inputStream().use { SnapshotReader.read(sha, it) }
+        return f.inputStream().use { SnapshotReader.read(sha, it, allText) }
     }
 
     fun deleteAll(ref: RepoRef) { dir(ref).deleteRecursively() }
@@ -33,5 +33,5 @@ class SnapshotCache(private val root: File, private val github: GitHubClient) {
         dir(ref).listFiles { f -> f.name.endsWith(".zip") }?.sortedByDescending { it.lastModified() }?.drop(KEEP_PER_REPO)?.forEach { it.delete() }
     }
 
-    companion object { const val KEEP_PER_REPO = 24 }
+    companion object { const val KEEP_PER_REPO = 60 }
 }

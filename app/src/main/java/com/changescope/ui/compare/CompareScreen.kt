@@ -46,7 +46,7 @@ fun CompareScreen(vm: AppViewModel, projectId: Long, presetBase: String?, preset
     val p = vm.project(projectId) ?: return
     LaunchedEffect(projectId) { vm.ensureCommits(projectId) }
     val commits = vm.commits(projectId)
-    Page("Compare commits", p.fullName, onBack = { vm.back() }) {
+    Page("Compare commits", p.fullName, onBack = { vm.back() }, actions = { LinkButton("Cherry-pick", { vm.replace(com.changescope.ui.Screen.CherryPick(p.id)) }) }) {
         if (commits.isEmpty()) { SkeletonPanel(5); return@Page }
         var base by rememberSaveable { mutableStateOf(presetBase ?: commits[(commits.size - 2).coerceAtLeast(0)].sha) }
         var target by rememberSaveable { mutableStateOf(presetTarget ?: commits.last().sha) }
